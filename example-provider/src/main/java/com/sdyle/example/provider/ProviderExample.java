@@ -1,0 +1,48 @@
+package com.sdyle.example.provider;
+
+import cn.hutool.core.net.NetUtil;
+import com.sdyle.example.common.service.UserService;
+import com.sdyle.sdrpc.RpcApplication;
+import com.sdyle.sdrpc.config.RegistryConfig;
+import com.sdyle.sdrpc.config.RpcConfig;
+import com.sdyle.sdrpc.model.ServiceMetaInfo;
+import com.sdyle.sdrpc.registry.EtcdRegistry;
+import com.sdyle.sdrpc.registry.LocalRegistry;
+import com.sdyle.sdrpc.registry.Registry;
+import com.sdyle.sdrpc.registry.RegistryFactory;
+import com.sdyle.sdrpc.server.HttpServer;
+import com.sdyle.sdrpc.server.VertxHttpServer;
+
+/**
+ * 服务提供者示例
+ */
+public class ProviderExample {
+
+    public static void main(String[] args) {
+        // RPC 框架初始化
+        RpcApplication.init();
+
+        // 注册服务
+        String serviceName = UserService.class.getName();
+        LocalRegistry.register(serviceName, UserServiceImpl.class);
+
+        // 注册服务到注册中心
+        RpcConfig rpcConfig = RpcApplication.getRpcConfig();
+        Registry registry = RegistryFactory.getInstance(rpcConfig.getRegistryConfig().getRegistry());
+
+        ServiceMetaInfo serviceMetaInfo = new ServiceMetaInfo();
+        serviceMetaInfo.setServiceName(serviceName);
+        serviceMetaInfo.setServiceHost(rpcConfig.getServerHost());
+        serviceMetaInfo.setServicePort(rpcConfig.getServerPort());
+
+        try {
+            registry.register(serviceMetaInfo);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        // 启动 web 服务
+        HttpServer httpServer = new VertxHttpServer();
+        httpServer.doStart(RpcApplication.getRpcConfig().getServerPort());
+    }
+}

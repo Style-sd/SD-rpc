@@ -1,0 +1,3 @@
+hessian=com.sdyle.sdrpc.serializer.HessianSerializer
+json=com.sdyle.sdrpc.serializer.JsonSerializer
+kryo=com.sdyle.sdrpc.serializer.KryoSerializer
