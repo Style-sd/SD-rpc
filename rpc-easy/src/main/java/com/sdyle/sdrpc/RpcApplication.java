@@ -46,6 +46,8 @@ public class RpcApplication {
             registry.init(registryConfig);
             log.info("registry init, config = {}", registryConfig);
             log.info("rpc init, config = {}", rpcConfig);
+
+            Runtime.getRuntime().addShutdownHook(new Thread(registry::destroy));
         }
     }
 
