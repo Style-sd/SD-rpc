@@ -12,6 +12,7 @@ import com.sdyle.sdrpc.registry.Registry;
 import com.sdyle.sdrpc.registry.RegistryFactory;
 import com.sdyle.sdrpc.server.HttpServer;
 import com.sdyle.sdrpc.server.VertxHttpServer;
+import com.sdyle.sdrpc.server.tcp.VertxTcpServer;
 
 /**
  * 服务提供者示例
@@ -42,7 +43,11 @@ public class ProviderExample {
         }
 
         // 启动 web 服务
-        HttpServer httpServer = new VertxHttpServer();
-        httpServer.doStart(RpcApplication.getRpcConfig().getServerPort());
+//        HttpServer httpServer = new VertxHttpServer();
+//        httpServer.doStart(RpcApplication.getRpcConfig().getServerPort());
+
+        //TCP
+        VertxTcpServer vertxTcpServer = new VertxTcpServer();
+        vertxTcpServer.doStart(8080);
     }
 }
