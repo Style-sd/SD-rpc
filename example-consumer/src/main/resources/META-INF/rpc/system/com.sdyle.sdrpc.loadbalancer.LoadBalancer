@@ -1,0 +1,3 @@
+roundRobin=com.sdyle.sdrpc.loadbalancer.RoundRobinLoadBalancer
+random=com.sdyle.sdrpc.loadbalancer.RandomLoadBalancer
+consistentHash=com.sdyle.sdrpc.loadbalancer.ConsistentHashLoadBalancer

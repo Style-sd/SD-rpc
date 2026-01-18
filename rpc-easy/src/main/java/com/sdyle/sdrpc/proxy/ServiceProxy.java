@@ -5,6 +5,8 @@ import cn.hutool.core.util.IdUtil;
 import com.sdyle.sdrpc.RpcApplication;
 import com.sdyle.sdrpc.config.RpcConfig;
 import com.sdyle.sdrpc.constant.RpcConstant;
+import com.sdyle.sdrpc.loadbalancer.LoadBalancer;
+import com.sdyle.sdrpc.loadbalancer.LoadBalancerFactory;
 import com.sdyle.sdrpc.model.RpcRequest;
 import com.sdyle.sdrpc.model.RpcResponse;
 import com.sdyle.sdrpc.model.ServiceMetaInfo;
@@ -21,7 +23,9 @@ import io.vertx.core.net.NetClient;
 import java.io.IOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -50,8 +54,7 @@ public class ServiceProxy implements InvocationHandler {
                 .args(args)
                 .build();
         try {
-            // 序列化
-            byte[] bodyBytes = serializer.serialize(rpcRequest);
+
             // 从注册中心获取服务提供者请求地址
             RpcConfig rpcConfig = RpcApplication.getRpcConfig();
             Registry registry = RegistryFactory.getInstance(rpcConfig.getRegistryConfig().getRegistry());
@@ -62,12 +65,19 @@ public class ServiceProxy implements InvocationHandler {
             if (CollUtil.isEmpty(serviceMetaInfoList)) {
                 throw new RuntimeException("暂无服务地址");
             }
-            ServiceMetaInfo selectedServiceMetaInfo = serviceMetaInfoList.get(0);
+            //ServiceMetaInfo selectedServiceMetaInfo = serviceMetaInfoList.get(0);
+
+            //负载均衡
+            LoadBalancer loadBalancer = LoadBalancerFactory.getInstance(rpcConfig.getLoadBalancer());
+            Map<String, Object> requestParams = new HashMap<>();
+            requestParams.put("methodName", rpcRequest.getMethodName());
+            ServiceMetaInfo selectedServiceMetaInfo = loadBalancer.select(requestParams, serviceMetaInfoList);
+
             // 发送 TCP 请求
             RpcResponse rpcResponse = VertxTcpClient.doRequest(rpcRequest,selectedServiceMetaInfo);
 
             return rpcResponse.getData();
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
