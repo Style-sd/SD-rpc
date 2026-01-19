@@ -1,5 +1,7 @@
 package com.sdyle.sdrpc.config;
 
+import com.sdyle.sdrpc.fault.retry.RetryStrategyKeys;
+import com.sdyle.sdrpc.fault.tolerant.TolerantStrategyKeys;
 import com.sdyle.sdrpc.loadbalancer.LoadBalancerKeys;
 import com.sdyle.sdrpc.serializer.Serializer;
 import com.sdyle.sdrpc.serializer.SerializerKeys;
@@ -23,5 +25,10 @@ public class RpcConfig {
     private RegistryConfig registryConfig = new RegistryConfig();
 
     private String loadBalancer = LoadBalancerKeys.ROUND_ROBIN;
+
+    private String retrystrategy = RetryStrategyKeys.NO;
+
+    private String tolerantStrategy = TolerantStrategyKeys.FAIL_FAST;
+
 
 }

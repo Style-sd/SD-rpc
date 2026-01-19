@@ -5,6 +5,10 @@ import cn.hutool.core.util.IdUtil;
 import com.sdyle.sdrpc.RpcApplication;
 import com.sdyle.sdrpc.config.RpcConfig;
 import com.sdyle.sdrpc.constant.RpcConstant;
+import com.sdyle.sdrpc.fault.retry.RetryStrategy;
+import com.sdyle.sdrpc.fault.retry.RetryStrategyFactory;
+import com.sdyle.sdrpc.fault.tolerant.TolerantStrategy;
+import com.sdyle.sdrpc.fault.tolerant.TolerantStrategyFactory;
 import com.sdyle.sdrpc.loadbalancer.LoadBalancer;
 import com.sdyle.sdrpc.loadbalancer.LoadBalancerFactory;
 import com.sdyle.sdrpc.model.RpcRequest;
@@ -74,7 +78,23 @@ public class ServiceProxy implements InvocationHandler {
             ServiceMetaInfo selectedServiceMetaInfo = loadBalancer.select(requestParams, serviceMetaInfoList);
 
             // 发送 TCP 请求
-            RpcResponse rpcResponse = VertxTcpClient.doRequest(rpcRequest,selectedServiceMetaInfo);
+            // RetryStrategy retryStrategy = RetryStrategyFactory.getInstance(rpcConfig.getRetrystrategy());
+            // RpcResponse rpcResponse = retryStrategy.doRetry(()->VertxTcpClient.doRequest(rpcRequest,selectedServiceMetaInfo));
+            RpcResponse rpcResponse;
+            try {
+                RetryStrategy retryStrategy = RetryStrategyFactory.getInstance(rpcConfig.getRetrystrategy());
+                rpcResponse = retryStrategy.doRetry(()->VertxTcpClient.doRequest(rpcRequest,selectedServiceMetaInfo));
+            } catch (Exception e){
+                TolerantStrategy tolerantStrategy = TolerantStrategyFactory.getInstance(rpcConfig.getTolerantStrategy());
+
+                //容错机制
+                Map<String, Object> context = new HashMap<>();
+                context.put("rpcRequest", rpcRequest);
+                context.put("serviceMetaInfo", selectedServiceMetaInfo);
+                context.put("exception", e);
+
+                rpcResponse = tolerantStrategy.doTolerant(context, e);
+            }
 
             return rpcResponse.getData();
         } catch (Exception e) {

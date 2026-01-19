@@ -1,0 +1,4 @@
+failBack=com.sdyle.sdrpc.fault.tolerant.FailBackTolerantStrategy
+failFast=com.sdyle.sdrpc.fault.tolerant.FailFastTolerantStrategy
+failOver=com.sdyle.sdrpc.fault.tolerant.FailOverTolerantStrategy
+failSafe=com.sdyle.sdrpc.fault.tolerant.FailSafeTolerantStrategy

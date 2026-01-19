@@ -1,0 +1,2 @@
+no=com.sdyle.sdrpc.fault.retry.NoRetryStrategy
+fixedInterval=com.sdyle.sdrpc.fault.retry.FixedIntervalRetryStrategy
