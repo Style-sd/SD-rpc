@@ -134,7 +134,6 @@ public class EtcdRegistry implements Registry {
             }
         }
 
-
         // 释放资源
         if (kvClient != null) {
             kvClient.close();

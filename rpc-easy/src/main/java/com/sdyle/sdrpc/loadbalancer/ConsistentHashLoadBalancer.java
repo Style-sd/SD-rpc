@@ -48,6 +48,4 @@ public class ConsistentHashLoadBalancer implements LoadBalancer {
         return key.hashCode();
     }
 
-
-
 }
